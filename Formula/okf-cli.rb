@@ -4,40 +4,41 @@
 class OkfCli < Formula
   desc "CLI and MCP server for Open Knowledge Format (OKF) catalogues"
   homepage "https://github.com/rierek/okf-cli"
-  version "0.3.0"
+  version "0.3.1"
   license "Apache-2.0"
 
   on_macos do
     on_arm do
-      url "https://github.com/rierek/okf-cli/releases/download/rel-0-3-0/okf-darwin-arm64"
-      sha256 "6abab9340b2073b1a4510f846e220d68f79a05f4d3652788df61f1daf913b500"
+      url "https://github.com/rierek/okf-cli/releases/download/rel-0-3-1/okf-darwin-arm64"
+      sha256 "7c77fd21241332e7182016a1439d44b3ab23195052cfd48eff1a48e1f38be2d4"
     end
     on_intel do
-      url "https://github.com/rierek/okf-cli/releases/download/rel-0-3-0/okf-darwin-amd64"
-      sha256 "3364d9816cd8c6567183357e0dbf288aff0521ce80ae851e07cd0a0cc67981b9"
+      url "https://github.com/rierek/okf-cli/releases/download/rel-0-3-1/okf-darwin-amd64"
+      sha256 "2def7591b8dfdd97dfe4b7809e6811e3ae1fb2c54e95ad7b7952c8cd1211a28c"
     end
   end
   on_linux do
     on_arm do
-      url "https://github.com/rierek/okf-cli/releases/download/rel-0-3-0/okf-linux-arm64"
-      sha256 "849a26408b452556b0794a3387e1f11ccbfd39f8d14936f6f57e696041ebe213"
+      url "https://github.com/rierek/okf-cli/releases/download/rel-0-3-1/okf-linux-arm64"
+      sha256 "0998fe7be1f6bb46548bad4f97837d1a40617f26e7a16236268fb20cc42637b5"
     end
     on_intel do
-      url "https://github.com/rierek/okf-cli/releases/download/rel-0-3-0/okf-linux-amd64"
-      sha256 "4ba7707a41a286dea7ab15b74abb9a47b131728ffa196a3717a3732619d38b22"
+      url "https://github.com/rierek/okf-cli/releases/download/rel-0-3-1/okf-linux-amd64"
+      sha256 "80733fe8c6a6038616ad67832d67a45523fb4d359f7866debe1fe585f2d04af5"
     end
   end
 
   conflicts_with "okf-memory/tap/okf", because: "both install a binary named okf"
 
   resource "skill" do
-    url "https://github.com/rierek/okf-cli/releases/download/rel-0-3-0/okf-skill.tar.gz"
-    sha256 "f731b45f559ac3e23d3169a3e902d5da8f46f815e08904ce9310875afc1eb203"
+    url "https://github.com/rierek/okf-cli/releases/download/rel-0-3-1/okf-skill.tar.gz"
+    sha256 "8595159cea5c6a6558f779671de32529e5189d3fbe699e3f85ecdafc98a9d580"
   end
 
   def install
     bin.install Dir["okf-*"].first => "okf"
     chmod 0755, bin/"okf"
+    bin.install_symlink bin/"okf" => "okf-cli"
     # `okf install` finds its package root as the nearest ancestor of the binary that holds
     # skills/okf/SKILL.md; here that is the keg prefix, next to bin/okf.
     resource("skill").stage { (prefix/"skills/okf").install Dir["*"] }
@@ -54,6 +55,7 @@ class OkfCli < Formula
 
   test do
     assert_match "usage:", shell_output("#{bin}/okf --help")
+    assert_match "okf-cli", shell_output("#{bin}/okf-cli --version")
     # the package root of the binary is the keg: skills/okf sits next to bin/
     assert_path_exists prefix/"skills/okf/SKILL.md"
     # a stub `claude` makes the plan name the MCP command: the keg's own binary, with `mcp`
